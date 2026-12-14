@@ -41,6 +41,7 @@ between threads are all checked when the program compiles.
 | Concurrency | [Every core](every-core.md), [Shared state with `Store`](state.md) |
 | Running it | [Transport](transport.md), [Configuration](configuration.md), [Testing](testing.md), [Deployment](deployment.md) |
 
-[Modules](modules.md) lists every module and what it provides, and
-[Benchmarks](benchmarks.md) compares iyi-web with FastAPI, Express, Kemal and
-Go.
+[Modules](modules.md) lists every module and what it provides,
+[Stability](stability.md) says what a version number promises,
+and [Benchmarks](benchmarks.md) compares iyi-web with FastAPI, Express,
+Kemal and Go.

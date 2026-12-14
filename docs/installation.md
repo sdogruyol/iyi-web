@@ -64,7 +64,8 @@ import web/iyi_web/router::{Router}
 `iyi get -u` moves to the latest release and
 `iyi get github.com/sdogruyol/iyi-web@v0.9.0` to a given one; both keep the
 short name. `iyi get -u --check` says whether a newer release exists without
-changing anything.
+changing anything. [Stability](stability.md) says what a new release may
+change.
 
 iyi reads `iyi.mod` from the directory of the file being built, so keep the
 entry file, and every `*_test.iyi` that uses iyi-web, beside it. Modules of
