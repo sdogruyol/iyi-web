@@ -2,8 +2,12 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem. Email
-**dogruyolserdar@gmail.com** with what you found.
+Please do not open a public issue for a security problem. Report it
+privately, either way:
+
+- through GitHub's private vulnerability reporting:
+  [open a draft security advisory](https://github.com/sdogruyol/iyi-web/security/advisories/new);
+- or by email, to **dogruyolserdar@gmail.com**.
 
 What makes a report easy to act on:
 
@@ -11,9 +15,10 @@ What makes a report easy to act on:
 - a small program, or a request, that shows it;
 - what you expected, what happened, and what an attacker gains.
 
-iyi-web has one maintainer and no formal response time. A person reads every
-report. If it is a real hole you will get a fix and a release, and a line in
-the [changelog](CHANGELOG.md) naming you, unless you would rather not be named.
+iyi-web has one maintainer, and a person reads every report. You will get a
+first answer within a week. If it is a real hole you will get a fix and a
+release, and a line in the [changelog](CHANGELOG.md) naming you, unless you
+would rather not be named.
 
 ## Supported versions
 
@@ -34,8 +39,7 @@ HTTP/1.1 and HTTP/2 framing, TLS, certificate checking and the cryptographic
 primitives are iyi's standard library (`std/http`, `std/tls`, `std/x509` and
 the modules under them), not iyi-web. Report those to
 [iyi](https://github.com/iyilang/iyi/blob/master/SECURITY.md). If you cannot
-tell which side a problem is on, send it to the address above and it will be
-passed on.
+tell which side a problem is on, report it here and it will be passed on.
 
 ## What has been looked at
 

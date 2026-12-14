@@ -328,7 +328,7 @@ Each file's opening comment lists `curl` commands to try. `iyi test examples` ru
 
 iyi-web is before 1.0. A minor release can change the API, and [Stability](docs/stability.md) says what a version number promises, how changes are announced and how to upgrade. CI builds and tests the oldest supported iyi and the latest on Linux, and the latest on Windows, on every change; an outside review of the auth, session, CSRF and request-handling code shaped 0.8 ([Security](docs/security.md)).
 
-Bug reports and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) has how to run the tests and what CI checks, and a security problem goes to the address in [SECURITY.md](SECURITY.md), not to an issue. `iyi test iyi_web` runs the suite in under a minute, and `iyi test cmd` the `iyi-web` command's.
+Bug reports and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) has how to run the tests and what CI checks, and a security problem is reported privately, as [SECURITY.md](SECURITY.md) says, not in an issue. `iyi test iyi_web` runs the suite in under a minute, and `iyi test cmd` the `iyi-web` command's.
 
 ## License
 
