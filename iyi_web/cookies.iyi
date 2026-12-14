@@ -7,7 +7,6 @@
 # guarantees pass for one set with them. Values are decoded. When a name
 # comes twice the first one wins, as in Rack, Go and PHP: a browser sends
 # the cookie with the longer path, or the older one, first.
-@[Unsafe("a cookie value is percent-encoded by reading its bytes through the string's buffer")]
 module iyi_web/cookies
 
 import iyi_web/codec::*
@@ -63,10 +62,9 @@ end
 pub def encode_cookie_value(value : String) : String
   hex = "0123456789ABCDEF"
   encoded = ""
-  bytes = value.to_unsafe
   index = 0
   while index < value.bytesize
-    byte = bytes[index]
+    byte = value.byte_at(index)
     if cookie_octet?(byte)
       encoded = encoded + byte.unsafe_chr.to_s
     else

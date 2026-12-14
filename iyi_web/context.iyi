@@ -4,7 +4,6 @@
 # Crystal's Kemal reopens `HTTP::Server::Context`. That is the open-class
 # move R-3 exists to forbid, so this type lives here and is the whole of
 # what a handler sees.
-@[Unsafe("the RFC 8187 filename encoder reads the name's bytes through the string's buffer")]
 module iyi_web/context
 
 import std/file::{File}
@@ -459,10 +458,9 @@ end
 private def encode_rfc8187(text : String) : String
   hex = "0123456789ABCDEF"
   encoded = ""
-  bytes = text.to_unsafe
   index = 0
   while index < text.bytesize
-    byte = bytes[index]
+    byte = text.byte_at(index)
     if attr_char?(byte)
       encoded = encoded + byte.unsafe_chr.to_s
     else

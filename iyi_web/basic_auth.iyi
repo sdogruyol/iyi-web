@@ -22,7 +22,6 @@
 # credentials are a password on every request: serve them over TLS.
 #
 # Not in the default stack: `use BasicAuthHandler.new(...)`.
-@[Unsafe("the strict base64 check reads the credentials' bytes through the string's buffer")]
 module iyi_web/basic_auth
 
 import std/base64::{Base64}
@@ -125,15 +124,14 @@ end
 private def strict_base64?(text : String) : Bool
   size = text.bytesize
   return false if size == 0
-  bytes = text.to_unsafe
   data = size
-  while data > 0 && bytes[data - 1] == 61_u8
+  while data > 0 && text.byte_at(data - 1) == 61_u8
     data = data - 1
   end
   pads = size - data
   index = 0
   while index < data
-    return false unless base64_byte?(bytes[index])
+    return false unless base64_byte?(text.byte_at(index))
     index = index + 1
   end
   case data % 4

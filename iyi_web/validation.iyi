@@ -12,7 +12,6 @@
 # all of them rather than the first. Only a body that passes is read, and
 # that read still runs in a task of its own, so whatever the check does not
 # model (a field `converter:`) is a 422 too and never a panic in the route.
-@[Unsafe("an enum's name is rewritten by reading its bytes through the string's buffer")]
 module iyi_web/validation
 
 import std/json::{JSON, Any, Parser}
@@ -384,11 +383,10 @@ end
 
 # `JSON`'s matching: ASCII case and underscores do not count.
 private def enum_key(name : String) : String
-  bytes = name.to_unsafe
   String.build do |text|
     index = 0
     while index < name.bytesize
-      byte = bytes[index]
+      byte = name.byte_at(index)
       if upper?(byte)
         text << (byte + 32_u8).unsafe_chr
       elsif byte != 95_u8
@@ -401,15 +399,14 @@ end
 
 # `JSON`'s written name: `DarkRed` is `dark_red`, `HTTPCode` `http_code`.
 pub def enum_name(name : String) : String
-  bytes = name.to_unsafe
   String.build do |text|
     index = 0
     while index < name.bytesize
-      byte = bytes[index]
+      byte = name.byte_at(index)
       if upper?(byte)
         if index > 0
-          before = bytes[index - 1]
-          small_after = index + 1 < name.bytesize && lower?(bytes[index + 1])
+          before = name.byte_at(index - 1)
+          small_after = index + 1 < name.bytesize && lower?(name.byte_at(index + 1))
           small_before = lower?(before) || (before >= 48_u8 && before <= 57_u8)
           text << '_' if small_before || (upper?(before) && small_after)
         end

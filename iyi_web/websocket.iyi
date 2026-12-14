@@ -35,7 +35,6 @@
 # each socket lets one frame out at a time. A send to a
 # socket that has closed, or whose client has gone, answers false and
 # touches nothing else; the task that called it carries on.
-@[Unsafe("frames are encoded and decoded through raw pointers into the strings' buffers, masking the payload a byte at a time, and the handshake writes its digest straight into a new string's buffer")]
 module iyi_web/websocket
 
 import std/socket::{IyiSocket, SocketError}
@@ -226,14 +225,7 @@ pub class WebSocket
   # the GUID.
   def self.accept_key(key : String) : String
     digest = SHA1.hash_bytes(key + HANDSHAKE_GUID)
-    raw = String.new(digest.size) do |target|
-      index = 0
-      while index < digest.size
-        target[index] = digest[index]
-        index = index + 1
-      end
-    end
-    Base64.encode(raw)
+    Base64.encode(String.new(digest))
   end
 
   # Whether *request* asks to become a WebSocket: `Upgrade` names it. The
@@ -321,40 +313,37 @@ pub class WebSocket
     masked = mask.bytesize == 4
     header = size < 126 ? 2 : (size < 65536 ? 4 : 10)
     body_at = header + (masked ? 4 : 0)
-    source = payload.to_unsafe
-    key = mask.to_unsafe
-    String.new(body_at + size) do |target|
-      target[0] = ((fin ? 0x80 : 0) | (opcode & 0x0F)).to_u8
-      mask_bit = masked ? 0x80 : 0
-      if size < 126
-        target[1] = (mask_bit | size).to_u8
-      elsif size < 65536
-        target[1] = (mask_bit | 126).to_u8
-        target[2] = ((size >> 8) & 255).to_u8
-        target[3] = (size & 255).to_u8
-      else
-        target[1] = (mask_bit | 127).to_u8
-        index = 0
-        while index < 8
-          shift = (7 - index) * 8
-          target[2 + index] = shift >= 32 ? 0_u8 : ((size >> shift) & 255).to_u8
-          index = index + 1
-        end
-      end
-      if masked
-        target[header] = key[0]
-        target[header + 1] = key[1]
-        target[header + 2] = key[2]
-        target[header + 3] = key[3]
-        index = 0
-        while index < size
-          target[body_at + index] = source[index] ^ key[index & 3]
-          index = index + 1
-        end
-      else
-        (target + body_at).copy_from(source, size)
+    head = [] of UInt8
+    head << ((fin ? 0x80 : 0) | (opcode & 0x0F)).to_u8
+    mask_bit = masked ? 0x80 : 0
+    if size < 126
+      head << (mask_bit | size).to_u8
+    elsif size < 65536
+      head << (mask_bit | 126).to_u8
+      head << ((size >> 8) & 255).to_u8
+      head << (size & 255).to_u8
+    else
+      head << (mask_bit | 127).to_u8
+      index = 0
+      while index < 8
+        shift = (7 - index) * 8
+        head << (shift >= 32 ? 0_u8 : ((size >> shift) & 255).to_u8)
+        index = index + 1
       end
     end
+    return String.new(head) + payload unless masked
+
+    index = 0
+    while index < 4
+      head << mask.byte_at(index)
+      index = index + 1
+    end
+    index = 0
+    while index < size
+      head << (payload.byte_at(index) ^ mask.byte_at(index & 3))
+      index = index + 1
+    end
+    String.new(head)
   end
 
   # The frame that starts at *from* in *buffer*; a FrameError for one the
@@ -366,9 +355,8 @@ pub class WebSocket
   def self.decode_frame(buffer : String, from : Int32, require_mask : Bool, max_payload : Int32) : Frame | FrameError | Int32
     have = buffer.bytesize - from
     return 2 if have < 2
-    bytes = buffer.to_unsafe + from
-    first = bytes[0].to_i32
-    second = bytes[1].to_i32
+    first = buffer.byte_at(from).to_i32
+    second = buffer.byte_at(from + 1).to_i32
     fin = (first & 0x80) != 0
     opcode = first & 0x0F
     return FrameError.new(1002, "reserved bits set") if (first & 0x70) != 0
@@ -388,15 +376,15 @@ pub class WebSocket
     if short == 126
       return 4 if have < 4
       header = 4
-      length = ((bytes[2].to_i32 << 8) | bytes[3].to_i32).to_i64
+      length = ((buffer.byte_at(from + 2).to_i32 << 8) | buffer.byte_at(from + 3).to_i32).to_i64
     elsif short == 127
       return 10 if have < 10
-      return FrameError.new(1002, "payload length has its high bit set") if (bytes[2].to_i32 & 0x80) != 0
+      return FrameError.new(1002, "payload length has its high bit set") if (buffer.byte_at(from + 2).to_i32 & 0x80) != 0
       header = 10
       length = 0_i64
       index = 2
       while index < 10
-        length = (length << 8) | bytes[index].to_i64
+        length = (length << 8) | buffer.byte_at(from + index).to_i64
         index = index + 1
       end
     end
@@ -406,19 +394,18 @@ pub class WebSocket
     size = length.to_i32
     body_at = header + (masked ? 4 : 0)
     return body_at + size if have < body_at + size
-    payload = String.new(size) do |target|
+    payload =
       if masked
-        key = bytes + header
-        source = bytes + body_at
+        unmasked = [] of UInt8
         index = 0
         while index < size
-          target[index] = source[index] ^ key[index & 3]
+          unmasked << (buffer.byte_at(from + body_at + index) ^ buffer.byte_at(from + header + (index & 3)))
           index = index + 1
         end
+        String.new(unmasked)
       else
-        target.copy_from(bytes + body_at, size)
+        buffer[from + body_at, size]
       end
-    end
     Frame.new(fin, opcode, payload, body_at + size)
   end
 
@@ -426,11 +413,7 @@ pub class WebSocket
   # reason; 1005 means "no code" and is sent as an empty payload.
   def self.close_payload(code : Int32, reason : String) : String
     return "" if code == 1005
-    prefix = String.new(2) do |target|
-      target[0] = ((code >> 8) & 255).to_u8
-      target[1] = (code & 255).to_u8
-    end
-    prefix + reason
+    String.new([((code >> 8) & 255).to_u8, (code & 255).to_u8]) + reason
   end
 
   # The codes a close frame may carry (§7.4): the ones the RFC and the
@@ -610,8 +593,7 @@ pub class WebSocket
     code = 1005
     reason = ""
     if payload.bytesize >= 2
-      bytes = payload.to_unsafe
-      code = (bytes[0].to_i32 << 8) | bytes[1].to_i32
+      code = (payload.byte_at(0).to_i32 << 8) | payload.byte_at(1).to_i32
       return fail(1002, "invalid close code") unless WebSocket.valid_close_code?(code)
       reason = payload[2, payload.bytesize - 2]
       return fail(1007, "close reason is not UTF-8") unless Unicode.valid?(reason)
@@ -684,10 +666,9 @@ pub class WebSocket
   # Sixteen bytes in base64 are 22 characters and `==`.
   private def self.valid_key?(key : String) : Bool
     return false unless key.bytesize == 24 && key.ends_with?("==")
-    bytes = key.to_unsafe
     index = 0
     while index < 22
-      byte = bytes[index]
+      byte = key.byte_at(index)
       alphabet = (byte >= 65_u8 && byte <= 90_u8) || (byte >= 97_u8 && byte <= 122_u8) || (byte >= 48_u8 && byte <= 57_u8) || byte == 43_u8 || byte == 47_u8
       return false unless alphabet
       index = index + 1

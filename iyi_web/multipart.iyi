@@ -18,7 +18,6 @@
 # and either way every temporary file already written is deleted before
 # the error is returned. On success the caller owns the files and calls
 # `delete` when the request is over.
-@[Unsafe("header parameters are scanned through the string's buffer, and a quoted value is unescaped into a buffer it allocates and copies into the string")]
 module iyi_web/multipart
 
 import std/file::{File}
@@ -514,10 +513,9 @@ end
 # Any other backslash is kept, so a Windows path sent as a filename
 # survives.
 private def parse_header_params(text : String) : Tuple(String, Array(Tuple(String, String)))
-  bytes = text.to_unsafe
   size = text.bytesize
   index = 0
-  while index < size && bytes[index] != 59_u8
+  while index < size && text.byte_at(index) != 59_u8
     index = index + 1
   end
   kind = text[0, index].strip
@@ -526,39 +524,35 @@ private def parse_header_params(text : String) : Tuple(String, Array(Tuple(Strin
   while index < size
     index = index + 1
     key_start = index
-    while index < size && bytes[index] != 61_u8 && bytes[index] != 59_u8
+    while index < size && text.byte_at(index) != 61_u8 && text.byte_at(index) != 59_u8
       index = index + 1
     end
     key = text[key_start, index - key_start].strip.downcase
     value = ""
-    if index < size && bytes[index] == 61_u8
+    if index < size && text.byte_at(index) == 61_u8
       index = index + 1
-      while index < size && (bytes[index] == 32_u8 || bytes[index] == 9_u8)
+      while index < size && (text.byte_at(index) == 32_u8 || text.byte_at(index) == 9_u8)
         index = index + 1
       end
-      if index < size && bytes[index] == 34_u8
+      if index < size && text.byte_at(index) == 34_u8
         index = index + 1
-        buffer = Pointer(UInt8).malloc((size - index + 1).to_u64)
-        written = 0
-        while index < size && bytes[index] != 34_u8
-          byte = bytes[index]
-          if byte == 92_u8 && index + 1 < size && (bytes[index + 1] == 34_u8 || bytes[index + 1] == 92_u8)
+        unescaped = [] of UInt8
+        while index < size && text.byte_at(index) != 34_u8
+          byte = text.byte_at(index)
+          if byte == 92_u8 && index + 1 < size && (text.byte_at(index + 1) == 34_u8 || text.byte_at(index + 1) == 92_u8)
             index = index + 1
-            byte = bytes[index]
+            byte = text.byte_at(index)
           end
-          buffer[written] = byte
-          written = written + 1
+          unescaped << byte
           index = index + 1
         end
-        value = String.new(written) do |target|
-          target.copy_from(buffer, written)
-        end
-        while index < size && bytes[index] != 59_u8
+        value = String.new(unescaped)
+        while index < size && text.byte_at(index) != 59_u8
           index = index + 1
         end
       else
         value_start = index
-        while index < size && bytes[index] != 59_u8
+        while index < size && text.byte_at(index) != 59_u8
           index = index + 1
         end
         value = text[value_start, index - value_start].strip

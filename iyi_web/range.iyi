@@ -16,7 +16,6 @@
 # adding up to more bytes than the body holds. RFC 9110 lets a server
 # ignore such a set instead of amplifying a small request into a large
 # response.
-@[Unsafe("a range's positions are parsed by reading their digits through the string's buffer")]
 module iyi_web/range
 
 import iyi_web/response::{Response}
@@ -188,10 +187,9 @@ end
 private def parse_position(text : String) : Int64?
   return nil if text.empty?
   value = 0_i64
-  bytes = text.to_unsafe
   index = 0
   while index < text.bytesize
-    byte = bytes[index]
+    byte = text.byte_at(index)
     return nil if byte < 48_u8 || byte > 57_u8
     # Below this, one more digit cannot overflow.
     if value < 922337203685477580_i64

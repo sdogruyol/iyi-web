@@ -8,7 +8,6 @@
 # A name must be an RFC 9110 token and a value must not carry control
 # characters. Writing either is a panic: a CR or LF in a value is how a
 # `Location` built from a query string becomes a second, forged header.
-@[Unsafe("header names and values are validated by reading their bytes through the string's buffer")]
 module iyi_web/headers
 
 pub class Headers
@@ -83,10 +82,9 @@ pub class Headers
   # RFC 9110 field-name: one or more token characters.
   def self.valid_name?(name : String) : Bool
     return false if name.bytesize == 0
-    bytes = name.to_unsafe
     index = 0
     while index < name.bytesize
-      return false unless token_byte?(bytes[index])
+      return false unless token_byte?(name.byte_at(index))
       index = index + 1
     end
     true
@@ -95,10 +93,9 @@ pub class Headers
   # RFC 9110 field-value: visible ASCII, obs-text, space and tab. CR, LF,
   # NUL and the other controls are refused.
   def self.valid_value?(value : String) : Bool
-    bytes = value.to_unsafe
     index = 0
     while index < value.bytesize
-      byte = bytes[index]
+      byte = value.byte_at(index)
       return false if (byte < 32_u8 && byte != 9_u8) || byte == 127_u8
       index = index + 1
     end

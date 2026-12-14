@@ -28,7 +28,6 @@
 # bytes for the same token, so a compressed response (BREACH) gives away
 # nothing about it by its length. The comparison takes the same time
 # whichever byte differs.
-@[Unsafe("a masked token is unmasked by reading both halves through their strings' buffers and writing the xor straight into the new string's buffer")]
 module iyi_web/csrf
 
 import std/crypto::{Subtle}
@@ -118,13 +117,11 @@ private def unmask(sent : String) : String?
 end
 
 private def xor(a : String, b : String) : String
-  left = a.to_unsafe
-  right = b.to_unsafe
-  String.new(a.bytesize) do |target|
-    index = 0
-    while index < a.bytesize
-      target[index] = left[index] ^ right[index]
-      index = index + 1
-    end
+  mixed = [] of UInt8
+  index = 0
+  while index < a.bytesize
+    mixed << (a.byte_at(index) ^ b.byte_at(index))
+    index = index + 1
   end
+  String.new(mixed)
 end

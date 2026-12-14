@@ -2,7 +2,6 @@
 # are spooled into, session ids and CSRF tokens. Tokens that travel in
 # cookies, headers and form fields are unpadded base64url, which needs no
 # escaping in any of the three.
-@[Unsafe("random bytes are copied straight into a new string's buffer, and base64url text is checked by reading its bytes through the string's buffer")]
 module iyi_web/token
 
 import std/base64::{Base64}
@@ -24,14 +23,14 @@ end
 # std/base64 take.
 pub def random_bytes(count : Int32) : String
   bytes = Random::Secure.random_bytes(count)
-  String.new(count) { |target| target.copy_from(bytes.to_unsafe, count) }
+  String.new(bytes)
 end
 
 # *bytes* in the URL-safe alphabet without `=` padding.
 pub def encode_base64url(bytes : String) : String
   text = Base64.urlsafe_encode(bytes)
   size = text.bytesize
-  while size > 0 && text.to_unsafe[size - 1] == 61_u8
+  while size > 0 && text.byte_at(size - 1) == 61_u8
     size = size - 1
   end
   text[0, size]
@@ -44,10 +43,9 @@ end
 # byte.
 pub def decode_base64url?(text : String) : String?
   return nil if text.bytesize % 4 == 1
-  source = text.to_unsafe
   index = 0
   while index < text.bytesize
-    return nil unless base64url_byte?(source[index])
+    return nil unless base64url_byte?(text.byte_at(index))
     index = index + 1
   end
   Base64.decode(text)
