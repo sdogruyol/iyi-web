@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="iyi-web: data races are compile errors" width="920">
+  <img src="assets/banner.svg" alt="iyi-web: Web, but iyi." width="920">
 </p>
 
 <p align="center">

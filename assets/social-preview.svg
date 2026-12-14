@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="iyi-web: data races are compile errors">
-<title>iyi-web: data races are compile errors</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="iyi-web: Web, but iyi.">
+<title>iyi-web: Web, but iyi.</title>
 <defs>
   <radialGradient id="glow" cx="0.17" cy="0.5" r="0.62">
     <stop offset="0" stop-color="#ff4d57" stop-opacity="0.40"/><stop offset="0.55" stop-color="#c0183f" stop-opacity="0.10"/><stop offset="1" stop-color="#0d1117" stop-opacity="0"/>
@@ -22,8 +22,8 @@
 </g></g>
 <g transform="translate(370 150) scale(1.12)"><g fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><path d="M0 40 V140"/></g><g transform="translate(58 0)"><path d="M0 40 L44 140"/><path d="M88 40 L13 210"/></g><g transform="translate(176 0)"><path d="M0 40 V140"/></g><g transform="translate(212 0)"><path d="M0 100 H40"/></g><g transform="translate(268 0)"><path d="M0 40 L24 140 L48 60 L72 140 L96 40"/></g><g transform="translate(388 0)"><path d="M0 90 H88"/><path d="M88 90 A44 50 0 1 0 76 128"/></g><g transform="translate(500 0)"><path d="M2 -10 V140"/><ellipse cx="46" cy="90" rx="44" ry="50"/></g></g><path d="M0 38 C-30 14 -50 -6 -50 -28 C-50 -44 -38 -56 -23 -56 C-11 -56 -3 -49 0 -40 C3 -49 11 -56 23 -56 C38 -56 50 -44 50 -28 C50 -6 30 14 0 38 Z" transform="translate(12 2) scale(0.46)" fill="#E2313D"/><path d="M0 38 C-30 14 -50 -6 -50 -28 C-50 -44 -38 -56 -23 -56 C-11 -56 -3 -49 0 -40 C3 -49 11 -56 23 -56 C38 -56 50 -44 50 -28 C50 -6 30 14 0 38 Z" transform="translate(176 2) scale(0.46)" fill="#E2313D"/></g>
 <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
-  <text x="372" y="478" fill="#f0f6fc" font-size="40" font-weight="800" letter-spacing="-0.8">Data races are <tspan fill="url(#hl)">compile errors.</tspan></text>
-  <text x="374" y="524" fill="#9aa4b0" font-size="22">Typed routes  ·  OpenAPI 3.1  ·  HTTP/2 + TLS  ·  every core  ·  one native binary</text>
+  <text x="370" y="480" fill="#f0f6fc" font-size="48" font-weight="800" letter-spacing="-1">Web, but <tspan fill="url(#hl)">iyi.</tspan></text>
+  <text x="374" y="526" fill="#9aa4b0" font-size="22">Typed routes  ·  OpenAPI  ·  every core  ·  one native binary</text>
 </g>
 </g>
 <rect x="0.5" y="0.5" width="1279" height="639" rx="0" fill="none" stroke="#2a3340"/>

@@ -36,8 +36,8 @@ def card(width: int, height: int, mark_y: int, word_y: int, scale: float, text_y
 <g transform="translate(64 {mark_y}) scale(0.5)">{logo.mark_body()}</g>
 <g transform="translate(370 {word_y}) scale({scale})">{logo.wordmark_body("#ffffff")}</g>
 <g font-family="{FONT}">
-  <text x="372" y="{text_y}" fill="#f0f6fc" font-size="40" font-weight="800" letter-spacing="-0.8">Data races are <tspan fill="url(#hl)">compile errors.</tspan></text>
-  <text x="374" y="{text_y + 46}" fill="#9aa4b0" font-size="22">Typed routes  ·  OpenAPI 3.1  ·  HTTP/2 + TLS  ·  every core  ·  one native binary</text>
+  <text x="370" y="{text_y}" fill="#f0f6fc" font-size="48" font-weight="800" letter-spacing="-1">Web, but <tspan fill="url(#hl)">iyi.</tspan></text>
+  <text x="374" y="{text_y + 46}" fill="#9aa4b0" font-size="22">Typed routes  ·  OpenAPI  ·  every core  ·  one native binary</text>
 </g>
 </g>
 <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="{radius}" fill="none" stroke="#2a3340"/>
@@ -51,5 +51,5 @@ def write(name: str, text: str) -> None:
 
 
 if __name__ == "__main__":
-    write("banner.svg", card(1280, 440, 100, 76, 1.0, 374, "iyi-web: data races are compile errors"))
-    write("social-preview.svg", card(1280, 640, 190, 150, 1.12, 478, "iyi-web: data races are compile errors", 0))
+    write("banner.svg", card(1280, 456, 106, 80, 1.0, 380, "iyi-web: Web, but iyi."))
+    write("social-preview.svg", card(1280, 640, 190, 150, 1.12, 480, "iyi-web: Web, but iyi.", 0))
