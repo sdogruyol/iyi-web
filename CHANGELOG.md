@@ -6,6 +6,19 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Only `iyi_web/server` is marked `@[Unsafe]` now**, down from 18
+  modules. Seventeen read a string's bytes through `to_unsafe`, or built a
+  string through a `Pointer`, where `String#byte_at` and
+  `String.new(Array(UInt8))` do the same with the range checked, so the
+  compiler checks them again: header, cookie, token, range, date, request
+  id and trace-context validation, percent-decoding, multipart header
+  parameters, CSRF unmasking, WebSocket frames, template generation and
+  the rest. `server` keeps its mark because it overrides `std/socket`'s
+  `read` and `write`, which take a `Pointer`. Percent-decoding returns its
+  argument unchanged when it holds no escape.
+
 ## [0.9.0] - 2026-12-14
 
 Closes the guard default 0.8.0 left open for handlers of your own, and makes
