@@ -6,7 +6,13 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
-### Upgrading
+## [0.9.0] - 2026-12-14
+
+Closes the guard default 0.8.0 left open for handlers of your own, and makes
+new projects start with security headers. Requires iyi 0.22.0 or later, as
+0.8.0 did.
+
+### Upgrading from 0.8
 
 - **`Handler#only` and `Handler#exclude` cover every method by default.**
   `BasicAuthHandler`, `CSRFHandler` and `RateLimitHandler` already did
@@ -24,6 +30,12 @@ All notable changes to iyi-web are recorded here. The format follows
   `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
   `Cross-Origin-Opener-Policy` (on static files too) and tags each request
   with an `X-Request-Id`, without anyone having to know they exist.
+
+### Fixed
+
+- `iyi-web new` reads the project name from the last segment of a path
+  typed with `\` as well as `/` on every platform; `File.basename` split on
+  `\` on Windows only.
 
 ## [0.8.0] - 2026-11-23
 
@@ -876,7 +888,8 @@ The first release. Requires iyi 0.14.1 or later.
   `Content-Length` is read, before the body is buffered.
 - Static file paths with a `..` segment or a NUL byte are refused.
 
-[Unreleased]: https://github.com/sdogruyol/iyi-web/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/sdogruyol/iyi-web/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/sdogruyol/iyi-web/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sdogruyol/iyi-web/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sdogruyol/iyi-web/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sdogruyol/iyi-web/compare/v0.5.1...v0.6.0
