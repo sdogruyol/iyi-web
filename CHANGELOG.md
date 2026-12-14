@@ -6,6 +6,17 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
+### Upgrading
+
+- **`Handler#only` and `Handler#exclude` cover every method by default.**
+  `BasicAuthHandler`, `CSRFHandler` and `RateLimitHandler` already did
+  (0.8.0); a `Handler` subclass of your own, `MetricsHandler`,
+  `TraceHandler` and the rest still defaulted to GET, so a guard of yours
+  with `only ["/admin"]` left `POST /admin` open, and `tracer.exclude
+  ["/health"]` left `POST /health` traced. A rule that means one method
+  names it: `only ["/admin"], "GET"`. A request whose method used to fall
+  outside a rule now falls inside it.
+
 ## [0.8.0] - 2026-11-23
 
 A security release. An outside-eyes review of the auth, session, CSRF and

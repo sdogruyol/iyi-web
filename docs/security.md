@@ -1,10 +1,10 @@
 # Security
 
 Four handlers from the [Middleware](middleware.md) table guard an application.
-None is in the default stack; each honours `only` and `exclude`. For
-`BasicAuthHandler`, `RateLimitHandler` and `CSRFHandler` their method
-defaults to `"*"`, every method, so `only ["/admin"]` guards a `POST` there
-too; a plain `Handler`'s default stays `GET`.
+None is in the default stack; each honours `only` and `exclude`. The method
+of a rule defaults to `"*"`, every method, for these and for a `Handler`
+subclass of your own, so `only ["/admin"]` guards a `POST` there too; name a
+method to narrow a rule.
 
 Bearer tokens, JWTs, API keys and OAuth2's password flow are
 [dependencies](dependencies-and-auth.md) a route names, rather than

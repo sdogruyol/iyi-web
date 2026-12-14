@@ -65,7 +65,7 @@ use timing, 0
 |---|---|
 | `call(ctx)` | Runs for every request that reaches the handler's place in the chain. |
 | `call_next(ctx)` | Runs the rest of the chain - later handlers, then the router - and returns when the response is ready. Code after it sees the status, headers and body. Not calling it ends the chain: answer with `ctx.halt(status, body)` or by setting the response. |
-| `only(paths, method = "GET")`, `exclude(paths, method = "GET")` | Record which requests the handler is for, in the filter path syntax (exact, `:name`, `/*` prefix); `"*"` for every method. The application calls them on your handler; you may call them in `initialize` for a default. |
+| `only(paths, method = "*")`, `exclude(paths, method = "*")` | Record which requests the handler is for, in the filter path syntax (exact, `:name`, `/*` prefix); every method unless one is named (`"GET"` also covers `HEAD`). The application calls them on your handler; you may call them in `initialize` for a default. |
 | `applies?(ctx)` | Whether this request is one the handler is for: no `only` rule or one that matches, and no `exclude` rule that matches. Start `call` with `return call_next(ctx) unless applies?(ctx)`, as every built-in handler does, so `only` and `exclude` mean the same on yours. |
 | `ctx.set(key, value)`, `ctx.get?(key)`, `ctx.get?(key, Type)` | Per-request values for later handlers and the route. Prefix keys with the plugin's name (`"timing.ms"`) so two plugins never share one. Any type can be stored and read back by type. |
 | `ctx.route_pattern` | After `call_next`, the route that matched as it was declared (`/users/:id`), or nil. Label metrics and spans with it, never with the raw path. |

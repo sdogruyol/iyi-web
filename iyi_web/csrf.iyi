@@ -15,10 +15,10 @@
 #   end
 #
 # `only` and `exclude` choose the requests it checks, as for any handler,
-# but their method defaults to `"*"`, every method, where a plain
-# `Handler`'s is GET - which this never checks, so `only ["/form"]` would
-# have checked nothing. `exclude ["/api/*"]` for an API that authenticates
-# with a bearer token rather than a cookie, and so has nothing to forge.
+# and their method defaults to `"*"`, every method (GET, which this never
+# checks, would have made `only ["/form"]` check nothing).
+# `exclude ["/api/*"]` for an API that authenticates with a bearer token
+# rather than a cookie, and so has nothing to forge.
 #
 # `Session#regenerate` drops the token with the old id, so a token read
 # before sign-in is refused after it.
@@ -55,17 +55,6 @@ pub class CSRFHandler < Handler
 
   def initialize(@field : String = "authenticity_token", @header : String = "X-CSRF-Token", @message : String = "Forbidden (CSRF)")
     super()
-  end
-
-  # Narrowed by path, the method defaults to every method rather than
-  # `Handler`'s GET: a guard named for `/admin` that let POST through
-  # would fail open.
-  pub def only(paths : Array(String), method : String = "*") : Nil
-    super(paths, method)
-  end
-
-  pub def exclude(paths : Array(String), method : String = "*") : Nil
-    super(paths, method)
   end
 
   pub def call(ctx : Context) : Nil
