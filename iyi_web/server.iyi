@@ -574,6 +574,12 @@ pub class Site(P, E, S)
   # connection alone. The requests' tasks run in the same group, so a
   # cut-off cancels them with it.
   private def serve_isolated(wire : Wire, tls : T?, unix : Bool) : Nil forall T
+    # std/http holds a body to *max_body* as it reads it, 64 MiB unless told
+    # (`Server::MAX_BODY`), whatever `max_request_body_size` says; a limit
+    # past that was a 413 from std/http at 64 MiB. A negative limit refuses
+    # every body, as it did when only `respond` checked it.
+    body_limit = @settings.max_request_body_size
+    body_limit = 0 if body_limit < 0
     group do |g|
       wire.task_group = g
       task = g.spawn do
@@ -582,7 +588,7 @@ pub class Site(P, E, S)
         # address, and is left nil (`Request#remote_address`).
         peer = unix ? nil : wire.remote_address
         conn = Connection.new(wire, g, peer, !tls.nil?)
-        Std::Http::Server.handle(wire, ->(request : Std::Http::Request) { answer(request, conn) }, nil, nil, true, @settings.compress, 0, tls, 0, MAX_HEAD)
+        Std::Http::Server.handle(wire, ->(request : Std::Http::Request) { answer(request, conn) }, nil, nil, true, @settings.compress, 0, tls, 0, MAX_HEAD, body_limit)
         0
       end
       task.value

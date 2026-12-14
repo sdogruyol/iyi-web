@@ -15,9 +15,11 @@ IYI_WEB_ENV=production ./app -p 8080
 - One process listens per port: `reuse_port` is not available (std/socket
   sets `SO_REUSEADDR` only), so run several processes behind a proxy rather
   than on one port.
-- Request bodies stop at 64 MiB whatever `max_request_body_size` says (a
-  std/http limit); larger uploads need another route in, such as direct
-  uploads to object storage.
+- A request body is held to `max_request_body_size`, 8 MiB by default. A
+  body read whole is in memory on its connection, so a limit of hundreds of
+  megabytes multiplied by `max_connections` is what a flood of uploads can
+  hold; for big uploads set `stream_bodies` and read the body as it
+  arrives, or send them straight to object storage.
 - A client that disconnects while its response is being written ends that
   request only; iyi's runtime reports it as a panic line on standard error.
 - The program serves on every core it may run on; `-w 4`, `IYI_WORKERS=4`

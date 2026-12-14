@@ -250,7 +250,6 @@ Needing changes in iyi first:
 | Missing in iyi | iyi-web feature waiting on it |
 |---|---|
 | SO_REUSEPORT in std/socket (not in 0.22.0) | `reuse_port` |
-| A body limit in std/http above its fixed 64 MiB (`Server::MAX_BODY`) | `max_request_body_size` above 64 MiB; std/http refuses a larger body whatever the setting says |
 | A caught panic that the runtime does not print (0.18.0 still prints it) | No `iyi: panic:` line on stderr when a client disconnects mid-response, or a write times out |
 
 Problems found in iyi and worked around in iyi-web. The first four were fixed

@@ -88,6 +88,9 @@ end
 router.post "/echo" do |env|
   env.request.body
 end
+router.post "/size" do |env|
+  env.request.body.bytesize.to_s
+end
 router.post "/form" do |env|
   env.params.body["name"]
 end
@@ -395,6 +398,20 @@ group do |g|
         early = exchange(port, close_request("POST", "/echo", "Content-Length: 5000000\r\n"))
         assert status_line(early) == "HTTP/1.1 413 Content Too Large"
         cfg.max_request_body_size = 8 * 1024 * 1024
+      end
+
+      # std/http holds a body to 64 MiB unless it is told more
+      # (`Server::MAX_BODY`); iyi-web hands it `max_request_body_size`, so a
+      # limit above 64 MiB is the limit.
+      it "reads a body past std/http's 64 MiB default when max_request_body_size allows it" do
+        size = 64 * 1024 * 1024 + 1
+        cfg.max_request_body_size = 80 * 1024 * 1024
+        read = exchange(port, close_request("POST", "/size", "Content-Length: #{size}\r\n") + "x" * size)
+        assert status_line(read) == "HTTP/1.1 200 OK"
+        assert http_body(read) == size.to_s
+        cfg.max_request_body_size = 8 * 1024 * 1024
+        refused = exchange(port, close_request("POST", "/size", "Content-Length: #{size}\r\n"))
+        assert status_line(refused) == "HTTP/1.1 413 Content Too Large"
       end
 
       it "serves a second request on a keep-alive connection" do

@@ -6,6 +6,17 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`max_request_body_size` above 64 MiB has its effect.** iyi-web gave
+  std/http no body limit of its own, so std/http answered `413` to any body
+  past its default 64 MiB (`Server::MAX_BODY`) whatever the setting said, over
+  HTTP/1.1 and HTTP/2, with `stream_bodies` or without. iyi 0.22's
+  `Server.handle` takes a `max_body`, and iyi-web now passes it the setting.
+  A body that is read whole is held in memory, so a large limit multiplied
+  by `max_connections` is what uploads can hold; see
+  [Configuration](docs/configuration.md).
+
 ## [0.9.1] - 2026-12-14
 
 Fewer modules that handle raw memory, a one-line way to start an application
