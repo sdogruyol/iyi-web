@@ -1,8 +1,10 @@
 # iyi-web compared with Kemal
 
-Versions compared: iyi-web `main` (on iyi 0.14.0) and Kemal 1.14.0.
-Kemal sources: `src/kemal/*.cr`. Facts about iyi were read from the installed
-toolchain (`iyi` 0.14.0, `~/.local/share/iyi`).
+Versions compared in sections 1-4, the state at the start: iyi-web `main`
+(on iyi 0.14.0) and Kemal 1.14.0. Kemal sources: `src/kemal/*.cr`. Facts
+about iyi were read from the installed toolchain (`iyi` 0.14.0,
+`~/.local/share/iyi`). Section 5 is brought up to iyi-web 0.9.0 on iyi
+0.22.0.
 
 ## Summary
 
@@ -110,10 +112,11 @@ Not in Kemal's core, but seen in its examples:
 
 ## 5. Status
 
-iyi-web `master`, on iyi 0.20.1, the oldest it supports. `iyi test iyi_web`
-passes in all 52 test files and `iyi test examples` in its one. Every example
-was built, run and exercised with curl; WebSockets with Node's client, and
-over TLS with Python's.
+iyi-web 0.9.0, on iyi 0.22.0, the oldest it supports. `iyi test iyi_web`
+passes in all 53 test files, `iyi test cmd` in its three and `iyi test
+examples` in its one. Every example was built, run and exercised with curl
+when it was written; WebSockets with Node's client, and over TLS with
+Python's.
 
 iyi 0.14.1 lifted most of what section 4 listed as needed in iyi first:
 `std/signal`, read and write timeouts, `SocketError` values instead of
@@ -246,13 +249,13 @@ Needing changes in iyi first:
 
 | Missing in iyi | iyi-web feature waiting on it |
 |---|---|
-| SO_REUSEPORT in std/socket (not in 0.20.1) | `reuse_port` |
+| SO_REUSEPORT in std/socket (not in 0.22.0) | `reuse_port` |
 | A body limit in std/http above its fixed 64 MiB (`Server::MAX_BODY`) | `max_request_body_size` above 64 MiB; std/http refuses a larger body whatever the setting says |
 | A caught panic that the runtime does not print (0.18.0 still prints it) | No `iyi: panic:` line on stderr when a client disconnects mid-response, or a write times out |
 
 Problems found in iyi and worked around in iyi-web. The first four were fixed
-in iyi 0.14.1 or 0.15.0, and the three marked so by 0.18.0, the oldest iyi
-iyi-web supports:
+in iyi 0.14.1 or 0.15.0, and the three marked so by 0.18.0, which the oldest
+iyi iyi-web supports (0.22.0) includes:
 
 - `File.tempfile` derived a predictable name and wrote through a symlink
   planted there (fixed in 0.14.1). iyi-web still spools each upload into a
