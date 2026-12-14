@@ -24,7 +24,6 @@
 # Not a module: it declares no `iyi_web/` path, so `import` cannot reach it,
 # and `run` finds it by this file's place beside `templates.iyi`.
 
-@[Unsafe("the generator walks a template's text through the string's buffer to escape it and to trim blanks, as std/eiy's does, for speed")]
 module iyi_web_templates_process
 
 import std/eiy::{Eiy}
@@ -105,14 +104,13 @@ end
 def quote(text : String) : String
   parts = [] of String
   parts << "\""
-  raw = text.to_unsafe
   len = text.bytesize
   run_start = 0
   i = 0
   while i < len
-    b = raw[i].to_i32
+    b = text.byte_at(i).to_i32
     if b >= 128
-      size = utf8_size(raw, i, len)
+      size = utf8_size(text, i, len)
       if size > 0
         i += size
         next
@@ -151,8 +149,8 @@ end
 # How many bytes the UTF-8 character starting at *i* takes, or 0 when the
 # bytes there are not one: the compiler reads a literal as UTF-8 and stops
 # at a byte that is not, so such a byte has to be written as `\x`.
-def utf8_size(raw : Pointer(UInt8), i : Int32, len : Int32) : Int32
-  b = raw[i].to_i32
+def utf8_size(raw : String, i : Int32, len : Int32) : Int32
+  b = raw.byte_at(i).to_i32
   lo = 0x80
   hi = 0xBF
   size = 0
@@ -170,11 +168,11 @@ def utf8_size(raw : Pointer(UInt8), i : Int32, len : Int32) : Int32
     return 0
   end
   return 0 if i + size > len
-  c = raw[i + 1].to_i32
+  c = raw.byte_at(i + 1).to_i32
   return 0 if c < lo || c > hi
   k = 2
   while k < size
-    c = raw[i + k].to_i32
+    c = raw.byte_at(i + k).to_i32
     return 0 if c < 0x80 || c > 0xBF
     k += 1
   end
@@ -185,12 +183,11 @@ end
 # first thing on its line.
 def suppress_leading_indentation(token : Eiy::Lexer::Token, string : String, opens_line : Bool) : String
   if (token.output? || token.control?) && token.suppress_leading?
-    raw = string.to_unsafe
     len = string.bytesize
     start_idx = 0
     i = len - 1
     while i >= 0
-      if raw[i] == 10_u8 # '\n'
+      if string.byte_at(i) == 10_u8 # '\n'
         start_idx = i + 1
         break
       end
@@ -202,7 +199,7 @@ def suppress_leading_indentation(token : Eiy::Lexer::Token, string : String, ope
     all_ws = true
     i = start_idx
     while i < len
-      b = raw[i]
+      b = string.byte_at(i)
       unless b == 32_u8 || b == 9_u8
         all_ws = false
         break

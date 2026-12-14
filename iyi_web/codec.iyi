@@ -5,7 +5,6 @@
 # is not a place to 400 over `%GG`, so the decoder lives here. Query
 # tables are last-wins `Hash`, which is what `env.params` is; the pairs
 # they are built from keep every value, in order.
-@[Unsafe("percent-decoding writes the decoded bytes into a buffer it allocates and indexes itself, then copies them into the string it answers")]
 module iyi_web/codec
 
 import std/text
@@ -62,37 +61,42 @@ end
 # `%` sequences are left as written rather than rejected: a path is not
 # a place to 400 over a client that sent `%GG`.
 pub def decode(text : String, form : Bool = false) : String
-  bytes = Pointer(UInt8).malloc(text.bytesize.to_u64)
-  written = 0
+  return text unless escaped?(text, form)
+  bytes = [] of UInt8
   index = 0
   while index < text.bytesize
     ch = text[index]
     if form && ch == '+'
-      bytes[written] = 32_u8
-      written = written + 1
+      bytes << 32_u8
       index = index + 1
     elsif ch == '%' && index + 2 < text.bytesize
       hi = hex_value(text[index + 1])
       lo = hex_value(text[index + 2])
       if hi >= 0 && lo >= 0
-        bytes[written] = (hi * 16 + lo).to_u8
-        written = written + 1
+        bytes << (hi * 16 + lo).to_u8
         index = index + 3
       else
-        bytes[written] = ch.ord.to_u8
-        written = written + 1
+        bytes << ch.ord.to_u8
         index = index + 1
       end
     else
-      bytes[written] = ch.ord.to_u8
-      written = written + 1
+      bytes << ch.ord.to_u8
       index = index + 1
     end
   end
+  String.new(bytes)
+end
 
-  String.new(written) do |target|
-    target.copy_from(bytes, written)
+# Whether *text* holds anything `decode` would change: a `%`, or in a form
+# a `+`. What holds neither is its own decoding, byte for byte.
+private def escaped?(text : String, form : Bool) : Bool
+  index = 0
+  while index < text.bytesize
+    byte = text.byte_at(index)
+    return true if byte == 37_u8 || (form && byte == 43_u8)
+    index = index + 1
   end
+  false
 end
 
 pub def decode_path(text : String) : String
