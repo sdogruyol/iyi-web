@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="iyi-web: a red heart with a globe in it">
+<title>iyi-web</title>
+<path d="M256 462 C118 358 46 270 46 170 C46 104 98 56 158 56 C204 56 240 84 256 124 C272 84 308 56 354 56 C414 56 466 104 466 170 C466 270 394 358 256 462 Z" fill="#E2313D"/>
+<g fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round">
+  <circle cx="256" cy="246" r="106"/>
+  <ellipse cx="256" cy="246" rx="46" ry="106"/>
+  <path d="M150 246 H362"/>
+  <path d="M170 184 H342 M170 308 H342"/>
+</g>
+</svg>

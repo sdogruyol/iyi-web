@@ -1,0 +1,14 @@
+[development] iyi-web is ready to lead at http://localhost:3000
+$ curl -s -X POST localhost:3000/notes -H "Content-Type: application/json" -d '{"title":"Buy milk"}' | jq -c
+POST /notes 201 0.0602ms 61be3a6d-6c9c-4e74-8e0c-96a023a5a7cb
+[1;39m{[0m[1;34m"id"[0m[1;39m:[0m[0;39m1[0m[1;39m,[0m[1;34m"title"[0m[1;39m:[0m[0;32m"Buy milk"[0m[1;39m,[0m[1;34m"done"[0m[1;39m:[0m[0;39mfalse[0m[1;39m}[0m
+$ curl -s -X POST localhost:3000/notes -H "Content-Type: application/json" -d '{"title":"  "}' | jq -c
+POST /notes 422 0.074331ms 46b0a302-e98c-4c06-97e7-9ba3eb2f3a96
+[1;39m{[0m[1;34m"error"[0m[1;39m:[0m[0;32m"invalid body: title is required"[0m[1;39m,[0m[1;34m"fields"[0m[1;39m:[0m[1;39m{[0m[1;34m"title"[0m[1;39m:[0m[0;32m"is required"[0m[1;39m}[0m[1;39m}[0m
+$ curl -s localhost:3000/notes/abc -H "Accept: application/json" | jq -c
+GET /notes/abc 422 0.02891ms fff314f9-76f9-4d01-9bf9-4c7ad256b658
+[1;39m{[0m[1;34m"error"[0m[1;39m:[0m[0;32m"invalid path parameters: id must be an integer"[0m[1;39m,[0m[1;34m"fields"[0m[1;39m:[0m[1;39m{[0m[1;34m"id"[0m[1;39m:[0m[0;32m"must be an integer"[0m[1;39m}[0m[1;39m}[0m
+$ curl -s localhost:3000/notes | jq -c
+GET /notes 200 0.022551ms aec4090b-2388-4547-af9c-3aa66d657398
+[1;39m[[0m[1;39m{[0m[1;34m"id"[0m[1;39m:[0m[0;39m1[0m[1;39m,[0m[1;34m"title"[0m[1;39m:[0m[0;32m"Buy milk"[0m[1;39m,[0m[1;34m"done"[0m[1;39m:[0m[0;39mfalse[0m[1;39m}[0m[1;39m][0m
+[development] iyi-web is going to take a rest!
