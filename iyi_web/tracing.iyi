@@ -39,7 +39,6 @@
 # send what is left; `flush` sends it at once from wherever it is called.
 # Exporters are a trait: `JsonLinesExporter` writes one JSON object per
 # span per line, `OtlpHttpExporter` posts OTLP/HTTP JSON to a collector.
-@[Unsafe("trace context headers are checked by reading their bytes through the string's buffer")]
 module iyi_web/tracing
 
 import std/json::{JSON, Builder}
@@ -89,8 +88,8 @@ pub def parse_traceparent(header : String) : TraceParent?
   return nil unless lower_hex?(version)
   return nil if version == "ff"
   return nil if version == "00" && text.bytesize != 55
-  return nil if text.bytesize > 55 && text.to_unsafe[55] != 45_u8
-  return nil unless text.to_unsafe[2] == 45_u8 && text.to_unsafe[35] == 45_u8 && text.to_unsafe[52] == 45_u8
+  return nil if text.bytesize > 55 && text.byte_at(55) != 45_u8
+  return nil unless text.byte_at(2) == 45_u8 && text.byte_at(35) == 45_u8 && text.byte_at(52) == 45_u8
   trace_id = text[3, 32]
   parent_id = text[36, 16]
   flags = text[53, 2]
@@ -137,10 +136,9 @@ end
 
 private def key_part?(part : String, digit_first : Bool) : Bool
   return false if part.empty?
-  bytes = part.to_unsafe
   index = 0
   while index < part.bytesize
-    byte = bytes[index]
+    byte = part.byte_at(index)
     lower = byte >= 97_u8 && byte <= 122_u8
     digit = byte >= 48_u8 && byte <= 57_u8
     if index == 0
@@ -156,21 +154,19 @@ end
 # Printable ASCII but `,` and `=`, at most 256, not ending in a space.
 private def tracestate_value?(value : String) : Bool
   return false if value.empty? || value.bytesize > 256
-  bytes = value.to_unsafe
   index = 0
   while index < value.bytesize
-    byte = bytes[index]
+    byte = value.byte_at(index)
     return false if byte < 32_u8 || byte > 126_u8 || byte == 44_u8 || byte == 61_u8
     index += 1
   end
-  bytes[value.bytesize - 1] != 32_u8
+  value.byte_at(value.bytesize - 1) != 32_u8
 end
 
 private def lower_hex?(text : String) : Bool
-  bytes = text.to_unsafe
   index = 0
   while index < text.bytesize
-    byte = bytes[index]
+    byte = text.byte_at(index)
     return false unless (byte >= 48_u8 && byte <= 57_u8) || (byte >= 97_u8 && byte <= 102_u8)
     index += 1
   end
@@ -178,10 +174,9 @@ private def lower_hex?(text : String) : Bool
 end
 
 private def zeros?(text : String) : Bool
-  bytes = text.to_unsafe
   index = 0
   while index < text.bytesize
-    return false unless bytes[index] == 48_u8
+    return false unless text.byte_at(index) == 48_u8
     index += 1
   end
   true

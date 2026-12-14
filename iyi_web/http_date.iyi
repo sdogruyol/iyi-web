@@ -1,7 +1,6 @@
 # RFC 9110 HTTP-date (`IMF-fixdate`). The prelude has UTC civil time and
 # no strftime, so the weekday and month tables live here. Parsing reads
 # `IMF-fixdate` only, the one form a sender is allowed to generate.
-@[Unsafe("a date's fixed-width digits are read through the string's buffer")]
 module iyi_web/http_date
 
 import std/time::{Time, DayOfWeek}
@@ -36,11 +35,10 @@ end
 # blank.
 private def fixed_digits(text : String, width : Int32) : Int32?
   return nil unless text.bytesize == width
-  p = text.to_unsafe
   value = 0
   index = 0
   while index < width
-    byte = p[index]
+    byte = text.byte_at(index)
     return nil unless byte >= 48_u8 && byte <= 57_u8
     value = value * 10 + (byte - 48_u8).to_i32
     index = index + 1

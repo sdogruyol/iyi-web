@@ -31,7 +31,6 @@
 # name twice answers the family already there when the kind and labels
 # agree, and panics when they do not. Giving a family the wrong number of
 # label values panics: that is a bug where the metric is used.
-@[Unsafe("metric and label names are checked by reading their bytes through the string's buffer")]
 module iyi_web/metrics
 
 import std/float
@@ -378,10 +377,9 @@ end
 
 private def name_of?(name : String, colon : Bool) : Bool
   return false if name.empty?
-  bytes = name.to_unsafe
   index = 0
   while index < name.bytesize
-    byte = bytes[index]
+    byte = name.byte_at(index)
     letter = (byte >= 65_u8 && byte <= 90_u8) || (byte >= 97_u8 && byte <= 122_u8) || byte == 95_u8 || (colon && byte == 58_u8)
     digit = byte >= 48_u8 && byte <= 57_u8
     return false unless letter || (index > 0 && digit)
