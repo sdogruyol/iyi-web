@@ -113,7 +113,7 @@ cannot be read is still answered by the router before the route
 
 `max_request_body_size` is the limit a body is read under, over HTTP/1.1 and
 HTTP/2, with `stream_bodies` or without: a client sending more is answered
-`413`. (Before 0.9.2, std/http's own 64 MiB limit (`Server::MAX_BODY`)
+`413`. (Before 0.10.0, std/http's own 64 MiB limit (`Server::MAX_BODY`)
 applied whatever the setting said.)
 
 ## Compression: zstd and gzip

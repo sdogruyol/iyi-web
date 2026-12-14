@@ -268,7 +268,7 @@ iyi get github.com/sdogruyol/iyi-web --as web
 That writes one line to `iyi.mod`, and `web/iyi_web/...` then names iyi-web's modules:
 
 ```
-require github.com/sdogruyol/iyi-web v0.9.1 as web
+require github.com/sdogruyol/iyi-web v0.10.0 as web
 ```
 
 The [tutorial](docs/tutorial.md) takes a typed JSON API from `iyi-web new` to a release build, with validation, OpenAPI, JWT sign-in, tests and metrics.
