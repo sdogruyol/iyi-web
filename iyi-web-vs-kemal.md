@@ -3,7 +3,7 @@
 Versions compared in sections 1-4, the state at the start: iyi-web `main`
 (on iyi 0.14.0) and Kemal 1.14.0. Kemal sources: `src/kemal/*.cr`. Facts
 about iyi were read from the installed toolchain (`iyi` 0.14.0,
-`~/.local/share/iyi`). Section 5 is brought up to iyi-web 0.9.1 on iyi
+`~/.local/share/iyi`). Section 5 is brought up to iyi-web 0.10.0 on iyi
 0.22.0.
 
 ## Summary
@@ -112,7 +112,7 @@ Not in Kemal's core, but seen in its examples:
 
 ## 5. Status
 
-iyi-web 0.9.1, on iyi 0.22.0, the oldest it supports. `iyi test iyi_web`
+iyi-web 0.10.0, on iyi 0.22.0, the oldest it supports. `iyi test iyi_web`
 passes in all 54 test files, `iyi test cmd` in its three and `iyi test
 examples` in its one. Every example was built, run and exercised with curl
 when it was written; WebSockets with Node's client, and over TLS with
@@ -198,7 +198,7 @@ Found later and fixed:
 | Command line | `-b` (IPv4 or IPv6), `-p`, `-s`, `--ssl-key-file`, `--ssl-cert-file`, `-h`, `extra_options`; also `--ssl-min-version 1.2` and `--ssl-client-ca FILE` (not in Kemal) |
 | TLS | `config.ssl` (a `TlsServerConfig`), `bind_tls`, `wss://`; TLS 1.3 and 1.2 over iyi's own std/tls, with mutual TLS (`client_roots`, `env.request.peer_certificates`) |
 | Listening options | IPv6 and `unix_socket` (with TLS too); `read_timeout`, `write_timeout` and `idle_timeout` (not in Kemal) |
-| Installation | `iyi get github.com/sdogruyol/iyi-web` writes `require github.com/sdogruyol/iyi-web v0.9.1` to `iyi.mod`, and files write `import github.com/sdogruyol/iyi-web/iyi_web/dsl::*`; with `--as web` the line ends `as web` and files write `import web/iyi_web/dsl::*` (iyi 0.18.0 and later); `iyi-web new` writes a project that already requires it |
+| Installation | `iyi get github.com/sdogruyol/iyi-web` writes `require github.com/sdogruyol/iyi-web v0.10.0` to `iyi.mod`, and files write `import github.com/sdogruyol/iyi-web/iyi_web/dsl::*`; with `--as web` the line ends `as web` and files write `import web/iyi_web/dsl::*` (iyi 0.18.0 and later); `iyi-web new` writes a project that already requires it |
 | Examples | Fifteen programs and a PostgreSQL project, from `hello` to a JSON API, typed routes with OpenAPI and JWT sign-in, uploads, templates, routers, middleware, SSE, a WebSocket chat room, cookies, metrics and tracing, and in-process testing |
 
 ### Beyond Kemal

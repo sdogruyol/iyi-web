@@ -6,16 +6,29 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
-### Fixed
+## [0.10.0] - 2026-12-14
 
-- **`max_request_body_size` above 64 MiB has its effect.** iyi-web gave
-  std/http no body limit of its own, so std/http answered `413` to any body
-  past its default 64 MiB (`Server::MAX_BODY`) whatever the setting said, over
+`max_request_body_size` above 64 MiB takes effect, and iyi-web has a logo
+and a README to go with it. Nothing is removed or renamed for a program that
+built with 0.9. Requires iyi 0.22.0 or later, as 0.9 did.
+
+### Upgrading from 0.9
+
+- **`max_request_body_size` above 64 MiB is honoured.** iyi-web gave std/http
+  no body limit of its own, so std/http answered `413` to any body past its
+  default 64 MiB (`Server::MAX_BODY`) whatever the setting said, over
   HTTP/1.1 and HTTP/2, with `stream_bodies` or without. iyi 0.22's
-  `Server.handle` takes a `max_body`, and iyi-web now passes it the setting.
-  A body that is read whole is held in memory, so a large limit multiplied
-  by `max_connections` is what uploads can hold; see
-  [Configuration](docs/configuration.md).
+  `Server.handle` takes a `max_body`, and iyi-web now passes it the setting:
+  a program that set the limit above 64 MiB accepts bodies up to it where it
+  refused them at 64 MiB. The default, 8 MiB, is unchanged. A body that is
+  read whole is held in memory, so a large limit multiplied by
+  `max_connections` is what uploads can hold; read big ones as they arrive
+  with `stream_bodies`. See [Configuration](docs/configuration.md).
+
+### Added
+
+- A logo, a banner and a rewritten README. `assets/build/` regenerates the
+  SVGs, and the benchmark chart is drawn from `docs/benchmarks.md`.
 
 ## [0.9.1] - 2026-12-14
 
@@ -933,7 +946,8 @@ The first release. Requires iyi 0.14.1 or later.
   `Content-Length` is read, before the body is buffered.
 - Static file paths with a `..` segment or a NUL byte are refused.
 
-[Unreleased]: https://github.com/sdogruyol/iyi-web/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/sdogruyol/iyi-web/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/sdogruyol/iyi-web/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/sdogruyol/iyi-web/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/sdogruyol/iyi-web/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sdogruyol/iyi-web/compare/v0.7.0...v0.8.0
