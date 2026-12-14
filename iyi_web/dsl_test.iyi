@@ -338,6 +338,30 @@ describe "iyi_web/dsl" do
     serve_static(false)
   end
 
+  it "adds security headers and a request id with secure_defaults" do
+    logging(false)
+    serve_static(false)
+    secure_defaults(content_security_policy: "default-src 'self'", strict_transport_security: "max-age=31536000")
+
+    request = http_request("GET", "/ordered")
+    request.headers["X-Forwarded-Proto"] = "https"
+    request.headers["X-Request-Id"] = "from-client.1"
+    served = dispatch(handler_chain, request).response
+    assert served.headers["X-Content-Type-Options"] == "nosniff"
+    assert served.headers["X-Frame-Options"] == "SAMEORIGIN"
+    assert served.headers["Content-Security-Policy"] == "default-src 'self'"
+    assert served.headers["Strict-Transport-Security"] == "max-age=31536000"
+    assert served.headers["X-Request-Id"] == "from-client.1"
+
+    # A response the router did not write carries them too, and a request
+    # with no id is given one.
+    missing = dispatch(handler_chain, "GET", "/nowhere-at-all").response
+    assert missing.status_code == 404
+    assert missing.headers["X-Content-Type-Options"] == "nosniff"
+    assert !missing.headers.has_key?("Strict-Transport-Security")
+    assert (missing.headers["X-Request-Id"]? || "").bytesize == 36
+  end
+
   it "keeps a static_headers block given workers: 1 unchecked" do
     served = [] of String
     serve_static(true)

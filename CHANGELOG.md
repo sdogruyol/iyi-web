@@ -6,6 +6,14 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`secure_defaults`**, in `iyi_web/dsl`: `SecurityHeadersHandler` first in
+  the chain and `RequestIdHandler` after logging, in one line. It takes a
+  `content_security_policy:` and a `strict_transport_security:`. `iyi-web
+  new` writes it into `app.iyi` in place of the two `use` lines it wrote
+  before.
+
 ### Changed
 
 - **Only `iyi_web/server` is marked `@[Unsafe]` now**, down from 18
