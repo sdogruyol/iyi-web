@@ -1,0 +1,28 @@
+# The WebSocket payload mask (RFC 6455 §5.3), the one loop of iyi-web that
+# touches every byte of a client's message. It is its own module, marked
+# `@[Unsafe]`, so that the rest of `iyi_web/websocket` is checked by the
+# compiler: with `byte_at` and an `Array(UInt8)` the same loop took three to
+# four times as long on a 16 KiB message (`bench/micro.iyi`, the
+# `websocket.decode_masked_large` case), which the server pays on every
+# message it reads.
+@[Unsafe("a payload is xor-ed with its four-byte key one byte at a time through the strings' buffers, after the ranges are checked once, because masking is the hot loop of every client message")]
+module iyi_web/mask
+
+# *size* bytes of *source* from *at*, each xor-ed with the byte of the
+# four-byte key held in *key* from *key_at* that its position selects, as a
+# new string. The ranges are checked before any byte is read, so a frame
+# that claims more than the buffer holds panics here and never reads past
+# the buffers.
+pub def xor_mask(source : String, at : Int32, size : Int32, key : String, key_at : Int32) : String
+  raise "mask range #{at}+#{size} out of bounds for #{source.bytesize} bytes" if at < 0 || size < 0 || at > source.bytesize - size
+  raise "mask key at #{key_at} out of bounds for #{key.bytesize} bytes" if key_at < 0 || key_at > key.bytesize - 4
+  from = source.to_unsafe + at
+  mask = key.to_unsafe + key_at
+  String.new(size) do |target|
+    index = 0
+    while index < size
+      target[index] = from[index] ^ mask[index & 3]
+      index = index + 1
+    end
+  end
+end

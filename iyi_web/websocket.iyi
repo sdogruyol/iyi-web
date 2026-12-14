@@ -42,6 +42,7 @@ import std/time::{Time, Span}
 import std/http::{TlsStream}
 import std/digest::{SHA1}
 import std/base64::{Base64}
+import iyi_web/mask::{xor_mask}
 import std/unicode::{Unicode}
 import std/uri::{URI}
 import iyi_web/context::{Context}
@@ -338,12 +339,7 @@ pub class WebSocket
       head << mask.byte_at(index)
       index = index + 1
     end
-    index = 0
-    while index < size
-      head << (payload.byte_at(index) ^ mask.byte_at(index & 3))
-      index = index + 1
-    end
-    String.new(head)
+    String.new(head) + xor_mask(payload, 0, size, mask, 0)
   end
 
   # The frame that starts at *from* in *buffer*; a FrameError for one the
@@ -396,13 +392,7 @@ pub class WebSocket
     return body_at + size if have < body_at + size
     payload =
       if masked
-        unmasked = [] of UInt8
-        index = 0
-        while index < size
-          unmasked << (buffer.byte_at(from + body_at + index) ^ buffer.byte_at(from + header + (index & 3)))
-          index = index + 1
-        end
-        String.new(unmasked)
+        xor_mask(buffer, from + body_at, size, buffer, from + header)
       else
         buffer[from + body_at, size]
       end

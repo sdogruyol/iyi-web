@@ -16,16 +16,19 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ### Changed
 
-- **Only `iyi_web/server` is marked `@[Unsafe]` now**, down from 18
-  modules. Seventeen read a string's bytes through `to_unsafe`, or built a
-  string through a `Pointer`, where `String#byte_at` and
-  `String.new(Array(UInt8))` do the same with the range checked, so the
-  compiler checks them again: header, cookie, token, range, date, request
-  id and trace-context validation, percent-decoding, multipart header
-  parameters, CSRF unmasking, WebSocket frames, template generation and
-  the rest. `server` keeps its mark because it overrides `std/socket`'s
-  `read` and `write`, which take a `Pointer`. Percent-decoding returns its
-  argument unchanged when it holds no escape.
+- **Two modules are marked `@[Unsafe]` now**, down from 18. Seventeen read a
+  string's bytes through `to_unsafe`, or built a string through a `Pointer`,
+  where `String#byte_at` and `String.new(Array(UInt8))` do the same with
+  the range checked, so the compiler checks them again: header, cookie,
+  token, range, date, request id and trace-context validation,
+  percent-decoding, multipart header parameters, CSRF unmasking, WebSocket
+  frames, template generation and the rest. `iyi_web/server` keeps its mark
+  because it overrides `std/socket`'s `read` and `write`, which take a
+  `Pointer`; `iyi_web/mask`, a short module, is new, so that the loop
+  that masks a WebSocket payload is the only raw-memory code of the
+  WebSocket module (the checked version of it took three to four times as
+  long on a large message). Percent-decoding returns its argument
+  unchanged when it holds no escape.
 
 ## [0.9.0] - 2026-12-14
 
