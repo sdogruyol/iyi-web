@@ -1,0 +1,32 @@
+# The payload mask reads through raw pointers, so its range checks are what
+# keep a frame that lies about its size from reading past a buffer.
+module iyi_web/mask_test
+
+import iyi_web/mask::{xor_mask}
+import iyi_web/spec::*
+
+KEY = "\x37\xfa\x21\x3d"
+
+describe "xor_mask" do
+  it "masks and unmasks with the key cycling every four bytes" do
+    masked = xor_mask("Hello", 0, 5, KEY, 0)
+    assert masked == "\x7f\x9f\x4d\x51\x58"
+    assert xor_mask(masked, 0, 5, KEY, 0) == "Hello"
+  end
+
+  it "reads a range and a key that sit inside larger strings" do
+    assert xor_mask("..Hello..", 2, 5, "--" + KEY + "--", 2) == "\x7f\x9f\x4d\x51\x58"
+    assert xor_mask("abc", 3, 0, KEY, 0) == ""
+  end
+
+  it "refuses a range or a key that is not inside its string" do
+    assert panics? { xor_mask("Hello", 0, 6, KEY, 0) }
+    assert panics? { xor_mask("Hello", 3, 3, KEY, 0) }
+    assert panics? { xor_mask("Hello", -1, 2, KEY, 0) }
+    assert panics? { xor_mask("Hello", 0, -1, KEY, 0) }
+    assert panics? { xor_mask("Hello", 6, 0, KEY, 0) }
+    assert panics? { xor_mask("Hello", 0, 5, KEY, 1) }
+    assert panics? { xor_mask("Hello", 0, 5, KEY, -1) }
+    assert panics? { xor_mask("Hello", 0, 5, "abc", 0) }
+  end
+end

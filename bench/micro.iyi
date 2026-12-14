@@ -1,6 +1,7 @@
 # Microbenchmarks of the paths every request takes: route lookup, reading a
 # request head off the wire, parsing parameters, the header table, and a
-# whole dispatch through the router and through the chain `run` serves.
+# whole dispatch through the router and through the chain `run` serves; and
+# of the WebSocket frames a connection sends and reads.
 # Build it with --release; `bash bench/run.sh` does, and runs it.
 #
 #   iyi build --release bench/micro.iyi -o micro
@@ -28,6 +29,7 @@ import iyi_web/params::{Params}
 import iyi_web/headers::{Headers}
 import iyi_web/context::{Context}
 import iyi_web/log::{Logger}
+import iyi_web/websocket::{WebSocket, Frame}
 import iyi_web/harness::*
 import iyi_web/dsl::*
 import bench/app::*
@@ -104,6 +106,12 @@ QUERY = "q=web+framework&page=3&per_page=50&sort=-created_at&filter%5Bstatus%5D=
 
 JSON_BODY = %({"name":"Ada Lovelace","email":"ada@example.com","age":36,"admin":false,"tags":["math","poetry"],"address":{"city":"London","zip":"W1"}})
 
+# WebSocket frames: a short message and a large one, as a server sends them
+# (unmasked) and as a client sends them (masked, which the server decodes).
+WS_MASK = "\x37\xfa\x21\x3d"
+WS_SHORT = "x" * 100
+WS_LARGE = "y" * 16384
+
 options = parse_options(Program.args)
 
 built = Tree(String).new
@@ -135,6 +143,15 @@ no_url = {} of String => String
 check(Params.from(query_request, no_url).query_all("tag").size == 3, "query params")
 check(Params.from(form, no_url).body["email"] == "ada@example.com", "form params")
 check(Params.from(json_request, no_url).json["address"]["city"].as_s == "London", "json params")
+
+ws_sent_short = WebSocket.encode_frame(WebSocket::TEXT, WS_SHORT)
+ws_sent_large = WebSocket.encode_frame(WebSocket::BINARY, WS_LARGE)
+ws_masked_short = WebSocket.encode_frame(WebSocket::TEXT, WS_SHORT, true, WS_MASK)
+ws_masked_large = WebSocket.encode_frame(WebSocket::BINARY, WS_LARGE, true, WS_MASK)
+[{ws_sent_short, false, WS_SHORT}, {ws_sent_large, false, WS_LARGE}, {ws_masked_short, true, WS_SHORT}, {ws_masked_large, true, WS_LARGE}].each do |wire|
+  decoded = WebSocket.decode_frame(wire[0], 0, wire[1], 1 << 20)
+  check(decoded.is_a?(Frame) && decoded.payload == wire[2], "websocket frame round trip")
+end
 
 check(dispatch(route_handler, "GET", "/").response.body == "Hello World!", "dispatch hello")
 check(dispatch(route_handler, "GET", "/api/v1/users/42").response.body == "users 42", "dispatch param")
@@ -217,6 +234,31 @@ end
 register job, cases, options.filter, "headers.lookup" do
   headers = json_request.headers
   sink += (headers["content-type"]? || "").bytesize + (headers["HOST"]? || "").bytesize + (headers["x-missing"]? ? 1 : 0)
+end
+register job, cases, options.filter, "websocket.encode_short" do
+  sink += WebSocket.encode_frame(WebSocket::TEXT, WS_SHORT).bytesize
+end
+register job, cases, options.filter, "websocket.encode_large" do
+  sink += WebSocket.encode_frame(WebSocket::BINARY, WS_LARGE).bytesize
+end
+register job, cases, options.filter, "websocket.encode_masked_short" do
+  sink += WebSocket.encode_frame(WebSocket::TEXT, WS_SHORT, true, WS_MASK).bytesize
+end
+register job, cases, options.filter, "websocket.decode_short" do
+  decoded = WebSocket.decode_frame(ws_sent_short, 0, false, 1 << 20)
+  sink += decoded.is_a?(Frame) ? decoded.payload.bytesize : 0
+end
+register job, cases, options.filter, "websocket.decode_large" do
+  decoded = WebSocket.decode_frame(ws_sent_large, 0, false, 1 << 20)
+  sink += decoded.is_a?(Frame) ? decoded.payload.bytesize : 0
+end
+register job, cases, options.filter, "websocket.decode_masked_short" do
+  decoded = WebSocket.decode_frame(ws_masked_short, 0, true, 1 << 20)
+  sink += decoded.is_a?(Frame) ? decoded.payload.bytesize : 0
+end
+register job, cases, options.filter, "websocket.decode_masked_large" do
+  decoded = WebSocket.decode_frame(ws_masked_large, 0, true, 1 << 20)
+  sink += decoded.is_a?(Frame) ? decoded.payload.bytesize : 0
 end
 register job, cases, options.filter, "dispatch.hello" do
   sink += dispatch(route_handler, "GET", "/").response.body.bytesize
