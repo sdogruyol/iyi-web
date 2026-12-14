@@ -97,6 +97,6 @@ with fresh random bytes, so no two pages carry the same string and a
 compressed response does not give it away. `CSRFHandler.new` takes `field`,
 `header` and the refusal's `message` (default `"Forbidden (CSRF)"`). `only`
 and `exclude` choose the requests it checks; their method defaults to `"*"`,
-every method (a plain handler's is `GET`, which this never checks).
+every method.
 `Session#regenerate` drops the token, so one a page carried before sign-in
 is refused after it.

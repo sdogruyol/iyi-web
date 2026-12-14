@@ -1,0 +1,152 @@
+# A guard and the router must read one request as one path. The guard's
+# `only` / `exclude` rules and the router's routes are written in the same
+# path syntax; if a request's spelling (an encoded slash, a dot segment, a
+# doubled or trailing slash, another case) puts it under a prefix for one
+# and not the other, a request meant for the guarded routes reaches them
+# unguarded, or one meant to be left out is checked anyway.
+#
+# Each case here is a raw request target, sent through the router alone and
+# then behind a guard, under both ways of routing (`route_on_raw_path` off
+# and on). The router's own answer is the oracle.
+module iyi_web/guard_path_test
+
+import iyi_web/handler::{Handler, chain}
+import iyi_web/harness::*
+import iyi_web/context::{Context}
+import iyi_web/config::{Config}
+import iyi_web/request::{Request}
+import iyi_web/router::{RouteHandler}
+import iyi_web/spec::*
+
+# Refuses every request it applies to.
+class Guard < Handler
+  pub def call(ctx : Context) : Nil
+    if applies?(ctx)
+      ctx.halt(403, "guarded")
+    else
+      call_next(ctx)
+    end
+  end
+end
+
+# The router every case runs through: `/NAME` and what is under it answer
+# "inside", everything else "outside".
+def app_routes(name : String) : RouteHandler
+  routes { |r|
+    r.post "/" + name do |env|
+      "inside"
+    end
+    r.post "/" + name + "/*rest" do |env|
+      "inside"
+    end
+    r.post "/:segment" do |env|
+      "outside"
+    end
+    r.post "/*rest" do |env|
+      "outside"
+    end
+  }
+end
+
+# One raw request-target for each way a path can be spelled, around *name*.
+#
+# *first* and *middle* are *name* with one letter percent-encoded.
+def spellings(name : String, first : String, middle : String) : Array(String)
+  [
+    "/#{name}",
+    "/#{name}/",
+    "/#{name}//",
+    "//#{name}",
+    "/#{name}/x",
+    "/#{name}//x",
+    "/#{name}/x/",
+    "/#{name.upcase}",
+    "/#{name.upcase}/x",
+    "/#{first}",
+    "/#{first}/x",
+    "/#{middle}/x",
+    "/#{name}%2Fx",
+    "/#{name}%2fx",
+    "/#{name}%2F",
+    "/#{name}%252Fx",
+    "/%2F#{name}",
+    "/%2F#{name}/x",
+    "/#{name}%5Cx",
+    "/#{name}%00",
+    "/#{name}%00/x",
+    "/#{name}%20",
+    "/#{name}%20/x",
+    "/#{name};x",
+    "/#{name};x/y",
+    "/#{name}/.",
+    "/#{name}/./x",
+    "/./#{name}",
+    "/./#{name}/x",
+    "/#{name}/../x",
+    "/#{name}/%2e%2e/x",
+    "/#{name}/%2E%2E/#{name}",
+    "/x/../#{name}",
+    "/x/%2e%2e/#{name}",
+    "/x%2F..%2F#{name}",
+    "/#{name}%2e",
+    "/#{name}.",
+    "/#{name}/%",
+    "/#{name}%zz",
+    "/#{name}%C0%AFx",
+    "/ #{name}",
+    "/%20#{name}",
+  ]
+end
+
+def sent(target : String) : Request
+  headers = {"Host" => "localhost"}
+  Request.from_http("POST", target, nil, headers, "")
+end
+
+def settings(raw : Bool) : Config
+  value = Config.new
+  value.route_on_raw_path = raw
+  value
+end
+
+describe "A guard and the router" do
+  it "put a request under `only` exactly when the router serves it from under the prefix" do
+    bare = app_routes("admin")
+    guard = Guard.new
+    guard.only ["/admin", "/admin/*"]
+    guarded = chain([guard, app_routes("admin")])
+
+    [false, true].each do |raw|
+      spellings("admin", "%61dmin", "a%64min").each do |target|
+        served = dispatch(bare, sent(target), settings(raw)).response
+        checked = dispatch(guarded, sent(target), settings(raw)).response
+        where = "#{target} (route_on_raw_path #{raw}): the router answered #{served.status_code} #{served.body.inspect}, behind the guard #{checked.status_code}"
+        if served.body == "inside"
+          assert checked.status_code == 403, "a request the router serves from under /admin got past `only`: " + where
+        else
+          assert checked.status_code == served.status_code && checked.body == served.body, "`only` took a request the router serves from outside /admin: " + where
+        end
+      end
+    end
+  end
+
+  it "leave out of `exclude` exactly what the router serves from under the prefix" do
+    bare = app_routes("health")
+    guard = Guard.new
+    guard.exclude ["/health", "/health/*"]
+    guarded = chain([guard, app_routes("health")])
+
+    [false, true].each do |raw|
+      spellings("health", "%68ealth", "h%65alth").each do |target|
+        served = dispatch(bare, sent(target), settings(raw)).response
+        checked = dispatch(guarded, sent(target), settings(raw)).response
+        where = "#{target} (route_on_raw_path #{raw}): the router answered #{served.status_code} #{served.body.inspect}, behind the guard #{checked.status_code}"
+        if served.body == "inside"
+          assert checked.status_code == served.status_code && checked.body == served.body, "`exclude` did not leave out a request the router serves from under /health: " + where
+        else
+          assert checked.status_code == 403, "a request the router serves from outside /health got past the guard through `exclude`: " + where
+        end
+      end
+    end
+  end
+end

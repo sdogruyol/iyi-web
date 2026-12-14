@@ -93,7 +93,7 @@ describe "MetricsHandler" do
   it "leaves out what only and exclude say it is not for" do
     registry = MetricsRegistry.new
     handler = MetricsHandler.new(registry)
-    handler.exclude(["/users/*"])
+    handler.exclude(["/users/*"], "GET")
     handler_app = app(handler, registry)
     dispatch(handler_app, "GET", "/users/1")
     dispatch(handler_app, "POST", "/users")

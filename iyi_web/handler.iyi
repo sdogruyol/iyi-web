@@ -71,14 +71,17 @@ pub class Handler
   end
 
   # Paths use the filter syntax: exact, `:name` segments, or a `/*` prefix.
-  # *method* "*" means every method, and a HEAD request counts as GET.
-  pub def only(paths : Array(String), method : String = "GET") : Nil
+  # *method* defaults to `"*"`, every method: a rule that named one method
+  # by default would let the others past a guard written for the path
+  # (`only ["/admin"]` leaving `POST /admin` open). Name a method to narrow
+  # the rule; a HEAD request counts as GET.
+  pub def only(paths : Array(String), method : String = "*") : Nil
     added = List.new(paths)
     @rules.lock { |rules| added.each { |path| rules.only << {method, path} } }
     @rule_count.add(paths.size)
   end
 
-  pub def exclude(paths : Array(String), method : String = "GET") : Nil
+  pub def exclude(paths : Array(String), method : String = "*") : Nil
     added = List.new(paths)
     @rules.lock { |rules| added.each { |path| rules.exclude << {method, path} } }
     @rule_count.add(paths.size)

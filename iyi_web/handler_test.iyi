@@ -51,6 +51,39 @@ class AdminOnly < Handler
   end
 end
 
+# `AdminOnly` with its rules written without a method.
+class BareRules < Handler
+  def initialize
+    super()
+    only ["/admin"]
+    exclude ["/admin/health"]
+  end
+
+  pub def call(ctx : Context) : Nil
+    if applies?(ctx)
+      ctx.halt(401, "guarded")
+    else
+      call_next(ctx)
+    end
+  end
+end
+
+# A rule that names a method.
+class GetOnly < Handler
+  def initialize
+    super()
+    only ["/admin"], "GET"
+  end
+
+  pub def call(ctx : Context) : Nil
+    if applies?(ctx)
+      ctx.halt(401, "guarded")
+    else
+      call_next(ctx)
+    end
+  end
+end
+
 # Refuses every request it applies to, as `CSRFHandler` refuses an unsafe
 # one without a token.
 class Guard < Handler
@@ -138,6 +171,41 @@ describe "Handler" do
     assert dispatch(handler, "HEAD", "/admin/users").response.status_code == 401
     assert dispatch(handler, "GET", "/admin/health").response.body == "healthy"
     assert dispatch(handler, "GET", "/public").response.body == "public"
+  end
+
+  it "applies a rule with no method to every method" do
+    handler = chain([BareRules.new, routes { |r|
+      r.get "/admin" do |env|
+        "get"
+      end
+      r.post "/admin" do |env|
+        "post"
+      end
+      r.delete "/admin" do |env|
+        "delete"
+      end
+      r.post "/admin/health" do |env|
+        "healthy"
+      end
+    }])
+    assert dispatch(handler, "GET", "/admin").response.status_code == 401
+    assert dispatch(handler, "POST", "/admin").response.status_code == 401
+    assert dispatch(handler, "DELETE", "/admin").response.status_code == 401
+    assert dispatch(handler, "POST", "/admin/health").response.body == "healthy"
+  end
+
+  it "keeps a rule that names a method to that method" do
+    handler = chain([GetOnly.new, routes { |r|
+      r.get "/admin" do |env|
+        "get"
+      end
+      r.post "/admin" do |env|
+        "post"
+      end
+    }])
+    assert dispatch(handler, "GET", "/admin").response.status_code == 401
+    assert dispatch(handler, "HEAD", "/admin").response.status_code == 401
+    assert dispatch(handler, "POST", "/admin").response.body == "post"
   end
 
   # Under `route_on_raw_path` the router reads `/hooks%2Fx/delete` as
