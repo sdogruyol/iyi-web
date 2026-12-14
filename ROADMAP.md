@@ -1,5 +1,16 @@
 # iyi-web roadmap
 
+> **Archived on 2026-12-14, with iyi-web 0.9.0.** This is the plan as it was
+> written, kept for its reasoning: the "what is missing" lists and the
+> "after the roadmap" column describe 0.5.1, not today. Phases 0 to 5 are
+> done and phase 6's benchmark is in `bench/compare/` and
+> [docs/benchmarks.md](docs/benchmarks.md). What is still open: a TechEmpower
+> submission, which is an outside submission, and two items that wait on
+> iyi's std (`reuse_port` in std/socket, a body limit above 64 MiB in
+> std/http). For what iyi-web does now read the [docs](docs/index.md) and the
+> [changelog](CHANGELOG.md); for what a release promises,
+> [Stability](docs/stability.md).
+
 Written: 2026-11-04, iyi-web 0.5.1, iyi 0.20.1.
 Goal: go head to head with FastAPI, be better than Express, and keep
 Kemal's simplicity (without being quite that bare).
