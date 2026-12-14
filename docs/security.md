@@ -83,3 +83,27 @@ use RateLimitHandler.new(limit: 100, period: 60) { |ctx|
 
 `clock:` takes a block answering milliseconds, which is how a test moves time
 without sleeping.
+
+## Secure defaults
+
+`secure_defaults` is the two handlers every application should start with,
+placed where each belongs:
+
+```iyi
+import web/iyi_web/dsl::*
+
+secure_defaults
+# or, with the two headers that need a value of your own:
+secure_defaults(content_security_policy: "default-src 'self'", strict_transport_security: "max-age=31536000")
+```
+
+It is `use SecurityHeadersHandler.new, 0` (first in the chain, ahead of
+logging and static files, so every response carries the headers) and
+`use RequestIdHandler.new` (after logging, so the id is in the log line).
+`strict_transport_security` is only sent over TLS, or behind a proxy that
+sets `X-Forwarded-Proto: https`. To change another header, or to leave one
+out, `use` the handlers yourself.
+
+Rate limiting, authentication and CSRF are not in it: each needs a key, a
+secret or a session your application has to choose. `iyi-web new` calls
+`secure_defaults` in `app.iyi`.

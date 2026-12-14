@@ -34,6 +34,8 @@ import iyi_web/server::{Server}
 import iyi_web/app::{build_server, serial_steps, serial_reason}
 import iyi_web/path::{PathHandler, call_under_prefix}
 import iyi_web/compress::{CompressHandler}
+import iyi_web/request_id::{RequestIdHandler}
+import iyi_web/security_headers::{SecurityHeadersHandler}
 import iyi_web/event_stream::{EventStream}
 import iyi_web/websocket::{WebSocket}
 import iyi_web/cli::{CLIParser, cli_parser}
@@ -195,6 +197,21 @@ end
 # compressed; see `CompressHandler`.
 pub def gzip(enabled : Bool = false) : Nil
   add_handler(CompressHandler.new) if enabled
+end
+
+# The handlers every application should start with, in the place each
+# belongs: `SecurityHeadersHandler` first in the chain, ahead of request
+# logging and static files, so every response carries its headers, and
+# `RequestIdHandler` after logging, so the id is in the log line. What each
+# does is in `docs/security.md`. A *content_security_policy* or a
+# *strict_transport_security* adds that header (HSTS only over TLS); to
+# change another header, or to leave one out, `use` the handler yourself.
+#
+# Rate limiting, authentication and CSRF are not here: they need a key, a
+# secret or a session the application has to choose.
+pub def secure_defaults(content_security_policy : String? = nil, strict_transport_security : String? = nil) : Nil
+  use SecurityHeadersHandler.new(content_security_policy: content_security_policy, strict_transport_security: strict_transport_security), 0
+  use RequestIdHandler.new
 end
 
 # Ends the request with *status_code* and *response*. The rest of the

@@ -209,16 +209,13 @@ private def entry(name : String, routes : String, function : String, settings : 
   module app
 
   import web/iyi_web/dsl::*
-  import web/iyi_web/request_id::{RequestIdHandler}
-  import web/iyi_web/security_headers::{SecurityHeadersHandler}
   import routes/#{routes}::*
 
-  # Browser defences on every response, static files included (position 0),
-  # and an id on each request, echoed in X-Request-Id and the log line.
+  # Browser defences on every response, static files included, and an id
+  # on each request, echoed in X-Request-Id and the log line.
   # docs/security.md has the handlers to add when the application needs
   # them: rate limiting, basic authentication, CSRF.
-  use SecurityHeadersHandler.new, 0
-  use RequestIdHandler.new
+  secure_defaults
   #{settings}
   mount #{function}
 

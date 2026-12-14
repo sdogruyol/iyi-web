@@ -5,7 +5,7 @@ written with the whole path: `github.com/sdogruyol/iyi-web/iyi_web/dsl`.
 
 | Module | Provides |
 |---|---|
-| `web/iyi_web/dsl` | Routes, filters, `error`, `mount`, `use`, `sse`, `ws`, `render`, `run` and the setting shorthands |
+| `web/iyi_web/dsl` | Routes, filters, `error`, `mount`, `use`, `sse`, `ws`, `render`, `secure_defaults`, `run` and the setting shorthands |
 | `web/iyi_web/router` | `Router`, `RouteHandler` |
 | `web/iyi_web/app` | `build_server`: the server `run` builds, for a test or a program of its own |
 | `web/iyi_web/context` | `Context` |

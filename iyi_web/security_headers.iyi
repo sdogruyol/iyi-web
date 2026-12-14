@@ -26,7 +26,8 @@
 # so the forgery gains nothing.
 #
 # Static files are served before `use` handlers; to cover them too, put
-# this handler at the front: `use SecurityHeadersHandler.new, 0`.
+# this handler at the front: `use SecurityHeadersHandler.new, 0`, which is
+# where `secure_defaults` puts it.
 module iyi_web/security_headers
 
 import std/list::{List}
