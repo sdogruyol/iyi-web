@@ -6,8 +6,18 @@ All notable changes to iyi-web are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-14
+
+Fewer modules that handle raw memory, a one-line way to start an application
+with security headers and request ids, and a page that says what a version
+number promises. Nothing is removed or changed for a program that built with
+0.9.0. Requires iyi 0.22.0 or later, as 0.9.0 did.
+
 ### Added
 
+- **[Stability](docs/stability.md)**: what the exported surface is, how the
+  version is chosen (`iyi mod release`), how behaviour changes and removals
+  are announced, which iyi versions are supported and how to upgrade.
 - **`secure_defaults`**, in `iyi_web/dsl`: `SecurityHeadersHandler` first in
   the chain and `RequestIdHandler` after logging, in one line. It takes a
   `content_security_policy:` and a `strict_transport_security:`. `iyi-web
@@ -912,7 +922,8 @@ The first release. Requires iyi 0.14.1 or later.
   `Content-Length` is read, before the body is buffered.
 - Static file paths with a `..` segment or a NUL byte are refused.
 
-[Unreleased]: https://github.com/sdogruyol/iyi-web/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/sdogruyol/iyi-web/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/sdogruyol/iyi-web/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/sdogruyol/iyi-web/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sdogruyol/iyi-web/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sdogruyol/iyi-web/compare/v0.6.0...v0.7.0

@@ -84,7 +84,7 @@ minor means taking a fix by moving up.
 
 ## Upgrading
 
-1. Pin a release: `iyi get github.com/sdogruyol/iyi-web@v0.9.0`, which keeps
+1. Pin a release: `iyi get github.com/sdogruyol/iyi-web@v0.9.1`, which keeps
    the short name your `iyi.mod` already has. `iyi get -u` moves to the
    latest.
 2. `iyi get -u --check` says whether a newer release exists without
