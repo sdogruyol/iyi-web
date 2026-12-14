@@ -223,7 +223,7 @@ The guide lives in [`docs/`](docs/index.md) and builds into a site with
 | Around requests | [Middleware](docs/middleware.md), [Security](docs/security.md), [Lifecycle and background tasks](docs/lifecycle-and-background.md), [Observability](docs/observability.md), [Writing a plugin](docs/plugins.md) |
 | Concurrency | [Every core](docs/every-core.md), [Shared state with `Store`](docs/state.md) |
 | Running it | [Configuration](docs/configuration.md), [Testing](docs/testing.md), [Deployment](docs/deployment.md) |
-| Reference | [Modules](docs/modules.md), [Benchmarks](docs/benchmarks.md), [Changelog](CHANGELOG.md) |
+| Reference | [Modules](docs/modules.md), [Stability](docs/stability.md), [Benchmarks](docs/benchmarks.md), [Changelog](CHANGELOG.md) |
 
 ## Examples
 

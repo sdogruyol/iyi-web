@@ -85,5 +85,6 @@ nav:
       - Writing a plugin: plugins.md
   - Reference:
       - Modules: modules.md
+      - Stability: stability.md
   - Benchmarks: benchmarks.md
   - Changelog: https://github.com/sdogruyol/iyi-web/blob/master/CHANGELOG.md
