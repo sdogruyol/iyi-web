@@ -111,8 +111,10 @@ megabyte, else closes the connection). A JSON, form or multipart body that
 cannot be read is still answered by the router before the route
 (`params.body_error` says why: 413, 408, 400).
 
-std/http refuses any body past 64 MiB (`Server::MAX_BODY`) whatever
-`max_request_body_size` says.
+`max_request_body_size` is the limit a body is read under, over HTTP/1.1 and
+HTTP/2, with `stream_bodies` or without: a client sending more is answered
+`413`. (Before 0.9.2, std/http's own 64 MiB limit (`Server::MAX_BODY`)
+applied whatever the setting said.)
 
 ## Compression: zstd and gzip
 

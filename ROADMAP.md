@@ -5,9 +5,10 @@
 > "after the roadmap" column describe 0.5.1, not today. Phases 0 to 5 are
 > done and phase 6's benchmark is in `bench/compare/` and
 > [docs/benchmarks.md](docs/benchmarks.md). What is still open: a TechEmpower
-> submission, which is an outside submission, and two items that wait on
-> iyi's std (`reuse_port` in std/socket, a body limit above 64 MiB in
-> std/http). For what iyi-web does now read the [docs](docs/index.md) and the
+> submission, which is an outside submission, and `reuse_port`, which waits
+> on iyi's std/socket (the body limit above 64 MiB waited on std/http too,
+> until iyi 0.22 let `Server.handle` take a `max_body`). For what iyi-web
+> does now read the [docs](docs/index.md) and the
 > [changelog](CHANGELOG.md); for what a release promises,
 > [Stability](docs/stability.md).
 
@@ -247,18 +248,19 @@ everything by hand in the old building.
   408, and HTTP/1.0 gets an HTTP/1.1 status line.)*
 - [ ] A PR to std/socket for `reuse_port`. Blocked: std/socket only sets
       `SO_REUSEADDR`; there is nothing to do on iyi-web's side.
-- [ ] The 64 MiB body cap: std/http cuts every body at 64 MiB
+- [x] The 64 MiB body cap: std/http cut every body at 64 MiB
       (`Server::MAX_BODY`), even with a larger `max_request_body_size`.
-      Blocked: std/http needs a configurable limit.
+      iyi 0.22 gave `Server.handle` a `max_body`, which iyi-web now passes.
 
 **Done when:** the 42 test files pass on the new transport and
 `curl --http2` works.
 
-**Status:** done; two items wait on std. The transport is on `std/http`,
+**Status:** done; one item waits on std. The transport is on `std/http`,
 and 52 test files pass on it; HTTP/2, streamed bodies, TLS 1.2/mTLS,
 autocert and zstd are in (see `docs/transport.md`). Request parsing went
 from 5966 to 3397 ns for a GET and from 2267 to 1688 ns for a form POST.
-`reuse_port` waits on std/socket, anything above 64 MiB on std/http.
+`reuse_port` waits on std/socket; the body limit above 64 MiB waited on
+std/http until iyi 0.22, which iyi-web uses.
 
 ### Phase 5: Ecosystem and developer experience (to beat Express)
 

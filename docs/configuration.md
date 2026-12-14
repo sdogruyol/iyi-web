@@ -47,8 +47,11 @@ config.max_request_body_size = 1024 * 1024
   it is closed.
 - A request whose body is larger than `max_request_body_size` bytes gets
   `413 Content Too Large`, as soon as its `Content-Length` is read, and its
-  connection is closed. std/http refuses any body past 64 MiB whatever this
-  says, so a limit above that has no effect.
+  connection is closed. It is also the limit std/http reads a body under,
+  and an `Int32`, so the most it can be is 2 GiB less a byte. A body that
+  is read whole (`env.request.body`, a JSON or form body) is held in memory
+  on that connection; for a limit past a few megabytes read the body as it
+  arrives with `stream_bodies` ([Transport](transport.md)).
 - `autocert`, `stream_bodies` and `compress` (Let's Encrypt certificates,
   bodies read as they arrive, zstd or gzip answers) are described in
   [Transport](transport.md).
