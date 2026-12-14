@@ -66,12 +66,19 @@ impl Error for ScaffoldError
   end
 end
 
+# The last segment of *directory*, whichever separator it was typed with:
+# `File.basename` splits on `\` only on Windows, and `new C:\work\shop`
+# names `shop` there and anywhere else the command runs.
+private def last_segment(directory : String) : String
+  File.basename(directory.gsub("\\", "/").rstrip("/"))
+end
+
 # The project name a directory argument gives, or nil when it would not be
 # a module path: a lower-case letter, then lower-case letters, digits, `_`
 # and `-`. `iyi init` takes the same names; `my-app` is fine, `My App`
 # is not.
 pub def project_name?(directory : String) : String?
-  name = File.basename(directory.rstrip("/").rstrip("\\"))
+  name = last_segment(directory)
   return nil if name.empty?
   first = name[0]
   return nil unless first >= 'a' && first <= 'z'
@@ -123,7 +130,7 @@ pub def parse_new_args(args : Array(String)) : NewOptions | UsageError
   dir = directory
   return UsageError.new("new needs a directory: iyi-web new myapp") unless dir
   name = project_name?(dir)
-  return UsageError.new(File.basename(dir) + " is not a project name: a lower-case letter, then lower-case letters, digits, _ and -") unless name
+  return UsageError.new(last_segment(dir) + " is not a project name: a lower-case letter, then lower-case letters, digits, _ and -") unless name
   if path = web_path
     return UsageError.new(path + " does not hold iyi-web (no iyi_web/dsl.iyi)") unless File.file?(File.join(path, "iyi_web", "dsl.iyi"))
   end
