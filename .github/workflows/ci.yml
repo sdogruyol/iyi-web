@@ -49,6 +49,9 @@ jobs:
       - name: Test
         run: iyi test iyi_web
 
+      - name: Test the command
+        run: iyi test cmd
+
       - name: Build the examples
         run: |
           for example in examples/*.iyi; do
